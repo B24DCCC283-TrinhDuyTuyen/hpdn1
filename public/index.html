@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT Premium - SQLite Backend</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                    <span>ChatGPT <span class="accent-text">Lite</span></span>
+                </div>
+                <button class="close-sidebar-btn" id="closeSidebarBtn" title="Đóng sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <button class="new-chat-btn" id="newChatBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Cuộc hội thoại mới
+            </button>
+
+            <div class="conversation-history">
+                <div class="history-label">Lịch sử trò chuyện</div>
+                <div class="history-list" id="historyList">
+                    <!-- Dynamic chat list items will go here -->
+                    <div class="loading-spinner-small"></div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot active"></span>
+                    <span>Hệ thống hoạt động tốt</span>
+                </div>
+                <div class="db-info">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="db-icon">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                        <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>
+                    </svg>
+                    <span>SQLite Database</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="app-header">
+                <button class="menu-btn" id="menuBtn" title="Mở sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
+                <div class="model-selector-container">
+                    <label for="modelSelect" class="header-label">Mô hình:</label>
+                    <div class="custom-select">
+                        <select id="modelSelect">
+                            <option value="google/gemini-2.5-flash">Gemini 2.5 Flash (Mặc định)</option>
+                            <option value="deepseek/deepseek-chat">DeepSeek V3 Chat</option>
+                            <option value="google/gemini-2.5-pro">Gemini 2.5 Pro</option>
+                            <option value="meta-llama/llama-3-8b-instruct">Llama 3 8B Instruct</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="api-badge">
+                    <span class="badge-dot"></span>
+                    <span>OpenRouter Connected</span>
+                </div>
+            </header>
+
+            <!-- CHAT WINDOW -->
+            <div class="chat-window" id="chatWindow">
+                <!-- Welcome View (Empty State) -->
+                <div class="welcome-container" id="welcomeContainer">
+                    <div class="welcome-hero">
+                        <div class="ai-logo-glow">
+                            <svg class="hero-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                                <path d="M12 6v12M6 12h12"/>
+                            </svg>
+                        </div>
+                        <h1>Tôi có thể giúp gì cho bạn?</h1>
+                        <p class="welcome-sub">Giao diện hiện đại kết nối trực tiếp với OpenRouter API và lưu trữ lịch sử qua SQLite.</p>
+                    </div>
+
+                    <div class="suggestions-grid">
+                        <div class="suggestion-card" data-prompt="Giải thích khái niệm Quantum Computing (Điện toán lượng tử) bằng ví dụ đơn giản.">
+                            <div class="card-header">
+                                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                                </svg>
+                                <h3>Giải thích ý tưởng</h3>
+                            </div>
+                            <p>Điện toán lượng tử bằng ngôn từ dễ hiểu nhất...</p>
+                        </div>
+
+                        <div class="suggestion-card" data-prompt="Viết một đoạn code Python thực hiện thuật toán QuickSort và giải thích các bước chạy.">
+                            <div class="card-header">
+                                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="16 18 22 12 16 6"></polyline>
+                                    <polyline points="8 6 2 12 8 18"></polyline>
+                                </svg>
+                                <h3>Lập trình code</h3>
+                            </div>
+                            <p>Viết thuật toán QuickSort bằng Python...</p>
+                        </div>
+
+                        <div class="suggestion-card" data-prompt="Viết một email chuyên nghiệp xin phép nghỉ làm 2 ngày để giải quyết việc gia đình.">
+                            <div class="card-header">
+                                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                                <h3>Viết email công việc</h3>
+                            </div>
+                            <p>Soạn thảo email xin nghỉ phép chuyên nghiệp...</p>
+                        </div>
+
+                        <div class="suggestion-card" data-prompt="Lên ý tưởng thực đơn giảm cân khoa học, đầy đủ dinh dưỡng trong 3 ngày.">
+                            <div class="card-header">
+                                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
+                                <h3>Lên kế hoạch</h3>
+                            </div>
+                            <p>Lên thực đơn ăn uống lành mạnh trong 3 ngày...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Messages List -->
+                <div class="messages-list" id="messagesList" style="display: none;">
+                    <!-- Messages will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- INPUT PANEL -->
+            <div class="input-panel">
+                <div class="input-container-wrapper">
+                    <div class="input-container">
+                        <textarea id="chatInput" placeholder="Hỏi ChatGPT..." rows="1"></textarea>
+                        <button class="send-btn" id="sendBtn" title="Gửi tin nhắn" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="send-icon">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="input-footer">
+                    Mô hình AI trên OpenRouter có thể đưa ra câu trả lời chưa chính xác. Lịch sử được lưu tại SQLite DB cục bộ.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Rename Conversation Dialog (Modal) -->
+    <div class="modal" id="renameModal">
+        <div class="modal-content">
+            <h3>Đổi tên cuộc trò chuyện</h3>
+            <input type="text" id="renameInput" placeholder="Nhập tên mới...">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" id="cancelRenameBtn">Hủy</button>
+                <button class="modal-btn confirm-btn" id="confirmRenameBtn">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
